@@ -2,8 +2,12 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Category;
+use App\Form\CategoryType;
 use App\Repository\CategoryRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -16,5 +20,23 @@ class CategoryController extends AbstractController
         return $this->render('admin/category/index.html.twig', [
             'categories' => $categoryRepository->findBy([], ['name' => 'ASC']),
         ]);
+    }
+
+    #[Route('/ajouter', name: 'admin_category_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $category = new Category();
+        $form = $this->createForm(CategoryType::class, $category);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($category);
+            $entityManager->flush();
+            $this->addFlash('success', 'Catégorie ajoutée.');
+
+            return $this->redirectToRoute('admin_category_index');
+        }
+
+        return $this->render('admin/category/form.html.twig', ['form' => $form, 'title' => 'Ajouter une catégorie']);
     }
 }
