@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commandes — Administration TechStore{% endblock %}
+
+{% block body %}
+    {{ include('admin/_nav.html.twig', {active: 'orders'}) }}
+
+    <h1 class="h3 mb-3">Commandes</h1>
+
+    {% if orders is empty %}
+        <p class="text-muted">Aucune commande à afficher.</p>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Statut</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>{{ order.reference }}</td>
+                            <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
+                            <td>{{ order.user.fullName }}</td>
+                            <td>{{ include('admin/order/_status_badge.html.twig', {status: order.status}) }}</td>
+                            <td class="text-end">{{ order.total|number_format(3, ',', ' ') }} DT</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}
