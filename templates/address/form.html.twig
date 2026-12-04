@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} — TechStore{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <h1 class="h3 mb-4">{{ title }}</h1>
+
+            {{ form_start(form) }}
+                {{ form_row(form.recipientName) }}
+                {{ form_row(form.street) }}
+                <div class="row">
+                    <div class="col-sm-4">{{ form_row(form.postalCode) }}</div>
+                    <div class="col-sm-8">{{ form_row(form.city) }}</div>
+                </div>
+                {{ form_row(form.phone) }}
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a class="btn btn-link" href="{{ path('app_address_index') }}">Annuler</a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}
