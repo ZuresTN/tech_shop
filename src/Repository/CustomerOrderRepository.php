@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\CustomerOrder;
+use App\Enum\OrderStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -19,13 +20,17 @@ class CustomerOrderRepository extends ServiceEntityRepository
     /**
      * @return list<CustomerOrder>
      */
-    public function findForAdmin(): array
+    public function findForAdmin(?OrderStatus $status = null): array
     {
-        return $this->createQueryBuilder('o')
+        $queryBuilder = $this->createQueryBuilder('o')
             ->addSelect('u')
             ->join('o.user', 'u')
-            ->orderBy('o.createdAt', 'DESC')
-            ->getQuery()
-            ->getResult();
+            ->orderBy('o.createdAt', 'DESC');
+
+        if ($status) {
+            $queryBuilder->andWhere('o.status = :status')->setParameter('status', $status);
+        }
+
+        return $queryBuilder->getQuery()->getResult();
     }
 }

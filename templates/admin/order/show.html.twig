@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande {{ order.reference }} — Administration TechStore{% endblock %}
+
+{% block body %}
+    {{ include('admin/_nav.html.twig', {active: 'orders'}) }}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h3 mb-0">
+            Commande {{ order.reference }}
+            {{ include('admin/order/_status_badge.html.twig', {status: order.status}) }}
+        </h1>
+        <a href="{{ path('admin_order_index') }}">Retour aux commandes</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 card-title">Client</h2>
+                    <p class="mb-1">{{ order.user.fullName }}</p>
+                    <p class="mb-1 text-muted">{{ order.user.email }}</p>
+                    <p class="mb-0 text-muted">Commande passée le {{ order.createdAt|date('d/m/Y à H:i') }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 card-title">Livraison</h2>
+                    <p class="mb-1">{{ order.shippingRecipient }}</p>
+                    <p class="mb-1">{{ order.shippingStreet }}</p>
+                    <p class="mb-1">{{ order.shippingPostalCode }} {{ order.shippingCity }}</p>
+                    <p class="mb-0 text-muted">{{ order.shippingPhone }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="text-end">Prix unitaire</th>
+                    <th class="text-end">Quantité</th>
+                    <th class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items %}
+                    <tr>
+                        <td>{{ item.productName }}</td>
+                        <td class="text-end">{{ item.unitPrice|number_format(3, ',', ' ') }} DT</td>
+                        <td class="text-end">{{ item.quantity }}</td>
+                        <td class="text-end">{{ (item.unitPrice * item.quantity)|number_format(3, ',', ' ') }} DT</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Sous-total</th>
+                    <td class="text-end">{{ order.subtotal|number_format(3, ',', ' ') }} DT</td>
+                </tr>
+                {% if order.discountAmount > 0 %}
+                    <tr>
+                        <th colspan="3" class="text-end">
+                            Réduction{% if order.discountCode %} ({{ order.discountCode.code }}){% endif %}
+                        </th>
+                        <td class="text-end">− {{ order.discountAmount|number_format(3, ',', ' ') }} DT</td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <th colspan="3" class="text-end">Total</th>
+                    <th class="text-end">{{ order.total|number_format(3, ',', ' ') }} DT</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+{% endblock %}

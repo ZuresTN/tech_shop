@@ -7,6 +7,14 @@
 
     <h1 class="h3 mb-3">Commandes</h1>
 
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-sm {{ currentStatus ? 'btn-outline-dark' : 'btn-dark' }}" href="{{ path('admin_order_index') }}">Toutes</a>
+        {% for status in statuses %}
+            <a class="btn btn-sm {{ currentStatus == status ? 'btn-dark' : 'btn-outline-dark' }}"
+               href="{{ path('admin_order_index', {statut: status.value}) }}">{{ status.label }}</a>
+        {% endfor %}
+    </div>
+
     {% if orders is empty %}
         <p class="text-muted">Aucune commande à afficher.</p>
     {% else %}
@@ -19,6 +27,7 @@
                         <th>Client</th>
                         <th>Statut</th>
                         <th class="text-end">Total</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -29,6 +38,9 @@
                             <td>{{ order.user.fullName }}</td>
                             <td>{{ include('admin/order/_status_badge.html.twig', {status: order.status}) }}</td>
                             <td class="text-end">{{ order.total|number_format(3, ',', ' ') }} DT</td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-secondary btn-sm" href="{{ path('admin_order_show', {id: order.id}) }}">Détail</a>
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
