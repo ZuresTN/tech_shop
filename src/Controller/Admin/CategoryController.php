@@ -39,4 +39,20 @@ class CategoryController extends AbstractController
 
         return $this->render('admin/category/form.html.twig', ['form' => $form, 'title' => 'Ajouter une catégorie']);
     }
+
+    #[Route('/{id}/modifier', name: 'admin_category_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Category $category, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(CategoryType::class, $category);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+            $this->addFlash('success', 'Catégorie modifiée.');
+
+            return $this->redirectToRoute('admin_category_index');
+        }
+
+        return $this->render('admin/category/form.html.twig', ['form' => $form, 'title' => 'Modifier la catégorie']);
+    }
 }
