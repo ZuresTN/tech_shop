@@ -14,7 +14,7 @@
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h6 card-title">Client</h2>
@@ -24,7 +24,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h6 card-title">Livraison</h2>
@@ -32,6 +32,26 @@
                     <p class="mb-1">{{ order.shippingStreet }}</p>
                     <p class="mb-1">{{ order.shippingPostalCode }} {{ order.shippingCity }}</p>
                     <p class="mb-0 text-muted">{{ order.shippingPhone }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 card-title">Changer le statut</h2>
+                    {% if order.status.nextStatuses is empty %}
+                        <p class="mb-0 text-muted">Cette commande est terminée : son statut ne peut plus changer.</p>
+                    {% else %}
+                        <form method="post" action="{{ path('admin_order_status', {id: order.id}) }}" class="d-flex flex-wrap gap-2">
+                            <input type="hidden" name="_token" value="{{ csrf_token('order-status-' ~ order.id) }}">
+                            {% for status in order.status.nextStatuses %}
+                                <button type="submit" name="status" value="{{ status.value }}"
+                                        class="btn btn-sm {{ status.value == 'cancelled' ? 'btn-outline-danger' : 'btn-primary' }}">
+                                    {{ status.value == 'cancelled' ? 'Annuler la commande' : 'Marquer « ' ~ status.label ~ ' »' }}
+                                </button>
+                            {% endfor %}
+                        </form>
+                    {% endif %}
                 </div>
             </div>
         </div>

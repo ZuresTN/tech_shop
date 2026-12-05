@@ -20,4 +20,22 @@ enum OrderStatus: string
             self::Cancelled => 'Annulée',
         };
     }
+
+    /**
+     * @return list<self>
+     */
+    public function nextStatuses(): array
+    {
+        return match ($this) {
+            self::Pending => [self::Confirmed, self::Cancelled],
+            self::Confirmed => [self::Shipped, self::Cancelled],
+            self::Shipped => [self::Delivered],
+            self::Delivered, self::Cancelled => [],
+        };
+    }
+
+    public function canTransitionTo(self $status): bool
+    {
+        return \in_array($status, $this->nextStatuses(), true);
+    }
 }

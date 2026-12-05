@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\CustomerOrder;
 use App\Enum\OrderStatus;
 use App\Repository\CustomerOrderRepository;
+use App\Service\OrderStatusManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,5 +30,23 @@ class OrderController extends AbstractController
     public function show(CustomerOrder $order): Response
     {
         return $this->render('admin/order/show.html.twig', ['order' => $order]);
+    }
+
+    #[Route('/{id}/statut', name: 'admin_order_status', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function changeStatus(CustomerOrder $order, Request $request, OrderStatusManager $statusManager): Response
+    {
+        $newStatus = OrderStatus::tryFrom($request->getPayload()->getString('status'));
+        if (!$newStatus) {
+            throw $this->createNotFoundException('Statut inconnu.');
+        }
+
+        try {
+            $statusManager->changeStatus($order, $newStatus);
+            $this->addFlash('success', sprintf('La commande est maintenant « %s ».', $newStatus->label()));
+        } catch (\DomainException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+        }
+
+        return $this->redirectToRoute('admin_order_show', ['id' => $order->getId()]);
     }
 }
