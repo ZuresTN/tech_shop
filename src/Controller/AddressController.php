@@ -38,4 +38,34 @@ class AddressController extends AbstractController
 
         return $this->render('address/form.html.twig', ['form' => $form, 'title' => 'Ajouter une adresse']);
     }
+
+    #[Route('/{id}/modifier', name: 'app_address_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(Address $address, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(AddressType::class, $address);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+            $this->addFlash('success', 'Adresse modifiée.');
+
+            return $this->redirectToRoute('app_address_index');
+        }
+
+        return $this->render('address/form.html.twig', ['form' => $form, 'title' => 'Modifier l\'adresse']);
+    }
+
+    #[Route('/{id}/supprimer', name: 'app_address_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(Address $address, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isCsrfTokenValid('delete-address-'.$address->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $entityManager->remove($address);
+        $entityManager->flush();
+        $this->addFlash('success', 'Adresse supprimée.');
+
+        return $this->redirectToRoute('app_address_index');
+    }
 }
