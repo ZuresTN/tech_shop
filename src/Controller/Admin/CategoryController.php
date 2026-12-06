@@ -55,4 +55,20 @@ class CategoryController extends AbstractController
 
         return $this->render('admin/category/form.html.twig', ['form' => $form, 'title' => 'Modifier la catégorie']);
     }
+
+    #[Route('/{id}/supprimer', name: 'admin_category_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(Category $category, EntityManagerInterface $entityManager): Response
+    {
+        if (!$category->getProducts()->isEmpty()) {
+            $this->addFlash('error', 'Cette catégorie contient des produits et ne peut pas être supprimée.');
+
+            return $this->redirectToRoute('admin_category_index');
+        }
+
+        $entityManager->remove($category);
+        $entityManager->flush();
+        $this->addFlash('success', 'Catégorie supprimée.');
+
+        return $this->redirectToRoute('admin_category_index');
+    }
 }

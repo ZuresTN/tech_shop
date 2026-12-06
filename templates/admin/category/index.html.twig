@@ -30,7 +30,14 @@
                             <td class="text-muted">{{ (category.description ?: '—')|slice(0, 80) }}</td>
                             <td class="text-end">{{ category.products|length }}</td>
                             <td class="text-end">
-                                <a class="btn btn-outline-secondary btn-sm" href="{{ path('admin_category_edit', {id: category.id}) }}">Modifier</a>
+                                <div class="d-inline-flex gap-2">
+                                    <a class="btn btn-outline-secondary btn-sm" href="{{ path('admin_category_edit', {id: category.id}) }}">Modifier</a>
+                                    <form method="post" action="{{ path('admin_category_delete', {id: category.id}) }}"
+                                          onsubmit="return confirm('Supprimer cette catégorie ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete-category-' ~ category.id) }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     {% endfor %}
