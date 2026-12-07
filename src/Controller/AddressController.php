@@ -42,6 +42,7 @@ class AddressController extends AbstractController
     #[Route('/{id}/modifier', name: 'app_address_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Address $address, Request $request, EntityManagerInterface $entityManager): Response
     {
+        $this->denyUnlessOwner($address);
         $form = $this->createForm(AddressType::class, $address);
         $form->handleRequest($request);
 
@@ -58,6 +59,8 @@ class AddressController extends AbstractController
     #[Route('/{id}/supprimer', name: 'app_address_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Address $address, Request $request, EntityManagerInterface $entityManager): Response
     {
+        $this->denyUnlessOwner($address);
+
         if (!$this->isCsrfTokenValid('delete-address-'.$address->getId(), $request->getPayload()->getString('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
@@ -67,5 +70,13 @@ class AddressController extends AbstractController
         $this->addFlash('success', 'Adresse supprimée.');
 
         return $this->redirectToRoute('app_address_index');
+    }
+
+    // 404 plutôt que 403 : on ne révèle pas qu'une adresse existe chez un autre client.
+    private function denyUnlessOwner(Address $address): void
+    {
+        if ($address->getUser() !== $this->getUser()) {
+            throw $this->createNotFoundException();
+        }
     }
 }
