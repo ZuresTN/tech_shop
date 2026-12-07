@@ -10,8 +10,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/categories')]
+#[IsGranted('ROLE_ADMIN')]
 class CategoryController extends AbstractController
 {
     #[Route('', name: 'admin_category_index', methods: ['GET'])]
@@ -57,8 +59,12 @@ class CategoryController extends AbstractController
     }
 
     #[Route('/{id}/supprimer', name: 'admin_category_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function delete(Category $category, EntityManagerInterface $entityManager): Response
+    public function delete(Category $category, Request $request, EntityManagerInterface $entityManager): Response
     {
+        if (!$this->isCsrfTokenValid('delete-category-'.$category->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
         if (!$category->getProducts()->isEmpty()) {
             $this->addFlash('error', 'Cette catégorie contient des produits et ne peut pas être supprimée.');
 
