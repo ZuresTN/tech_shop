@@ -10,8 +10,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/commandes')]
+#[IsGranted('ROLE_ADMIN')]
 class OrderController extends AbstractController
 {
     #[Route('', name: 'admin_order_index', methods: ['GET'])]
@@ -35,6 +37,10 @@ class OrderController extends AbstractController
     #[Route('/{id}/statut', name: 'admin_order_status', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function changeStatus(CustomerOrder $order, Request $request, OrderStatusManager $statusManager): Response
     {
+        if (!$this->isCsrfTokenValid('order-status-'.$order->getId(), $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
         $newStatus = OrderStatus::tryFrom($request->getPayload()->getString('status'));
         if (!$newStatus) {
             throw $this->createNotFoundException('Statut inconnu.');

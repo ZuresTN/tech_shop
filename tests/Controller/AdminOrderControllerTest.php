@@ -95,6 +95,32 @@ class AdminOrderControllerTest extends AppWebTestCase
         self::assertSame(OrderStatus::Confirmed, $this->reloadOrder($order)->getStatus());
     }
 
+    public function testStatusChangeRequiresValidCsrfToken(): void
+    {
+        $order = $this->createOrder('CMD-TEST-001', OrderStatus::Pending);
+        $this->loginAsAdmin();
+
+        $this->client->request('POST', '/admin/commandes/'.$order->getId().'/statut', [
+            '_token' => 'jeton-invalide',
+            'status' => 'confirmed',
+        ]);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(OrderStatus::Pending, $this->reloadOrder($order)->getStatus());
+    }
+
+    public function testOrdersAreForbiddenForClients(): void
+    {
+        $order = $this->createOrder('CMD-TEST-001', OrderStatus::Pending);
+        $this->client->loginUser($this->createUser());
+
+        $this->client->request('GET', '/admin/commandes');
+        self::assertResponseStatusCodeSame(403);
+
+        $this->client->request('GET', '/admin/commandes/'.$order->getId());
+        self::assertResponseStatusCodeSame(403);
+    }
+
     private function createOrder(string $reference, OrderStatus $status): CustomerOrder
     {
         $customer = $this->createUser();
